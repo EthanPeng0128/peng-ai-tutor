@@ -1,5 +1,6 @@
 import { trackAIUsage } from './ai-tracker'
 import Anthropic from "@anthropic-ai/sdk"
+import { MODEL } from '@/lib/models'
 export const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! })
 export async function chatWithTutor(params: { messages: Array<{role:"user"|"assistant";content:string}>; mode: string; childName: string; childGrade: string }) {
   const sys: Record<string,string> = {
@@ -7,7 +8,7 @@ export async function chatWithTutor(params: { messages: Array<{role:"user"|"assi
     parent: "你是彭家AI家教顧問，回答家長關於"+params.childName+"("+params.childGrade+")的問題。專業清楚。繁體中文。",
     teacher: "你是彭家AI家教老師，幫助"+params.childGrade+"的"+params.childName+"深度學習。深入解釋多角度。繁體中文。",
   }
-  const r = await anthropic.messages.create({ model:"claude-opus-4-5-20251101", max_tokens:2048, system:sys[params.mode]??sys.child, messages:params.messages })
+  const r = await anthropic.messages.create({ model:MODEL, max_tokens:2048, system:sys[params.mode]??sys.child, messages:params.messages })
   await trackAIUsage({ apiName: "chat", inputTokens: r.usage?.input_tokens || 0, outputTokens: r.usage?.output_tokens || 0 })
   return r.content[0].type==="text"?r.content[0].text:""
 }
@@ -41,7 +42,7 @@ export async function generateQuiz(p: { content:string; mode:string; difficulty:
     exam: "從課文出"+p.count+"題選擇題("+dm[p.difficulty]+")，每題4個選項，仿真段考難度。重要：options陣列只放選項內容（純文字），不要在每個選項開頭加A./B./C./D.等字母前綴。"+lessonHint+"JSON:{questions:[{type:\"choice\",text,options:[\"純文字選項1\",\"純文字選項2\",\"純文字選項3\",\"純文字選項4\"],answer:\"A|B|C|D\",explanation,lesson:\"科目 第N課：標題\"}]}",
     knowledge: "將課文拆解為"+p.count+"個學習單元，JSON:{units:[{title,explanation,example,question,answer}]}",
   }
-  const r = await anthropic.messages.create({ model:"claude-opus-4-5-20251101", max_tokens:4096,
+  const r = await anthropic.messages.create({ model:MODEL, max_tokens:4096,
     messages:[{role:"user",content:"台灣國中家教幫"+p.grade+"複習「"+p.title+"」"+lessonList+weakHint+weakTopicsHint+"\n\n課文:\n"+p.content.slice(0,6000)+"\n\n"+mp[p.mode]+"\n只回傳JSON。"}]
   })
   await trackAIUsage({ apiName: "quiz", inputTokens: r.usage?.input_tokens || 0, outputTokens: r.usage?.output_tokens || 0 })
@@ -49,7 +50,7 @@ export async function generateQuiz(p: { content:string; mode:string; difficulty:
   try{return JSON.parse(t)}catch{const m=t.match(/\{[\s\S]*\}/);return m?JSON.parse(m[0]):null}
 }
 export async function analyzeExam(b64:string, mime:string) {
-  const r = await anthropic.messages.create({ model:"claude-opus-4-5-20251101", max_tokens:4096,
+  const r = await anthropic.messages.create({ model:MODEL, max_tokens:4096,
     messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:mime as any,data:b64}},{type:"text",text:"分析考卷弱點。JSON:{score,weakPoints:[{topic,level:red|yellow|green,detail}],suggestions:[]}只回傳JSON。"}]}]
   })
   await trackAIUsage({ apiName: "exam-analysis", inputTokens: r.usage?.input_tokens || 0, outputTokens: r.usage?.output_tokens || 0 })
@@ -57,7 +58,7 @@ export async function analyzeExam(b64:string, mime:string) {
   try{return JSON.parse(t)}catch{const m=t.match(/\{[\s\S]*\}/);return m?JSON.parse(m[0]):null}
 }
 export async function parseTextbookImage(b64:string,mime:string){
-  const r=await anthropic.messages.create({model:"claude-opus-4-5-20251101",max_tokens:8192,
+  const r=await anthropic.messages.create({model:MODEL,max_tokens:8192,
     messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:mime as any,data:b64}},{type:"text",text:"完整辨識課本圖片文字，保留段落，Markdown格式輸出。只輸出文字。"}]}]
   })
   await trackAIUsage({ apiName: "parse-textbook", inputTokens: r.usage?.input_tokens || 0, outputTokens: r.usage?.output_tokens || 0 })

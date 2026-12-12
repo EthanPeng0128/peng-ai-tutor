@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { trackAIUsage } from '@/lib/ai-tracker'
+import { MODEL } from '@/lib/models'
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 
@@ -40,7 +41,7 @@ export async function POST(request: Request) {
       '}\n\n只回傳 JSON，不要任何其他文字。文字使用繁體中文。'
 
     const r = await anthropic.messages.create({
-      model: 'claude-opus-4-5-20251101',
+      model: MODEL,
       max_tokens: 4096,
       messages: [{ role: 'user', content: prompt }],
     })

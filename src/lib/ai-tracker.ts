@@ -1,9 +1,7 @@
-import { createClient } from '@supabase/supabase-js'
+import { supabaseAdmin } from '@/lib/supabase-admin'
+import { MODEL } from '@/lib/models'
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_KEY!
-)
+const supabase = supabaseAdmin
 
 // Claude Opus 4.5 定價（USD per 1M tokens）
 // Input: $15 / Output: $75
@@ -23,7 +21,7 @@ export async function trackAIUsage(params: {
   try {
     await supabase.from('ai_usage').insert({
       api_name: params.apiName,
-      model: params.model || 'claude-opus-4-5-20251101',
+      model: params.model || MODEL,
       input_tokens: params.inputTokens,
       output_tokens: params.outputTokens,
       cost_usd: cost,

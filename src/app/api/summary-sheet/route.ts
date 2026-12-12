@@ -1,14 +1,12 @@
 import { NextResponse } from 'next/server'
 import { trackAIUsage } from '@/lib/ai-tracker'
 import Anthropic from '@anthropic-ai/sdk'
-import { createClient } from '@supabase/supabase-js'
+import { supabaseAdmin } from '@/lib/supabase-admin'
+import { MODEL } from '@/lib/models'
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_KEY!
-)
+const supabase = supabaseAdmin
 
 const SUBJECT_COLORS: Record<string, { main: string; light: string; dark: string; mid: string }> = {
   '國語': { main: '#f0b429', light: '#fef9e7', dark: '#854F0B', mid: '#BA7517' },
@@ -142,7 +140,7 @@ ${textbook.content}
 直接輸出 HTML：`
 
     const message = await anthropic.messages.create({
-      model: 'claude-opus-4-5',
+      model: MODEL,
       max_tokens: 8000,
       messages: [{ role: 'user', content: prompt }],
     })

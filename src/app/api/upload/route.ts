@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import Anthropic from "@anthropic-ai/sdk"
+import { MODEL } from '@/lib/models'
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! })
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!
@@ -38,7 +39,7 @@ export async function POST(req: NextRequest) {
       const base64 = Buffer.from(pdfBuffer).toString("base64")
 
       const response = await anthropic.messages.create({
-        model: "claude-opus-4-5-20251101",
+        model: MODEL,
         max_tokens: 8192,
         messages: [{
           role: "user",
@@ -56,7 +57,7 @@ export async function POST(req: NextRequest) {
     // Image mode: base64 direct
     if (body.base64) {
       const response = await anthropic.messages.create({
-        model: "claude-opus-4-5-20251101",
+        model: MODEL,
         max_tokens: 8192,
         messages: [{
           role: "user",

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
+import { MODEL } from '@/lib/models'
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! })
 
@@ -30,7 +31,7 @@ ${content.slice(0, 6000)}`,
     }
 
     const response = await anthropic.messages.create({
-      model: 'claude-opus-4-5-20251101',
+      model: MODEL,
       max_tokens: 4096,
       messages: [{ role: 'user', content: prompts[type as keyof typeof prompts] }],
     })
